@@ -2,282 +2,897 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>إدارة مخزون الإطارات والبطاريات</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #334155;
+      --bg: #070709;
+      --bg-soft: #101014;
+      --card: #15151a;
+      --card-hover: #1d1d24;
+      --border: #2a2a33;
+      --border-gold: rgba(250, 204, 21, 0.35);
+      --gold: #facc15;
+      --gold-dark: #eab308;
+      --gold-soft: rgba(250, 204, 21, 0.12);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --border: #475569;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #c084fc;
+      --orange: #fb923c;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
     * {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
-      padding: 12px;
-      background: var(--bg);
+      padding: 0 0 96px 0;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.08), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(250, 204, 21, 0.05), transparent 40%),
+        var(--bg);
       color: var(--text);
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 980px;
       margin: 0 auto;
+      padding: 14px;
     }
 
-    header {
-      background: var(--card);
-      padding: 16px;
-      border-radius: 14px;
-      margin-bottom: 14px;
+    /* الهيدر الفخم */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 12px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      border: 1px solid var(--border);
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
-
-    .status {
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: var(--card-2);
-      color: var(--muted);
-    }
-    .status.online { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .status.offline { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-
-    .card {
-      background: var(--card);
-      padding: 16px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .card h2 {
-      margin: 0 0 12px 0;
-      font-size: 1rem;
-      color: #e2e8f0;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      justify-content: space-between;
       gap: 10px;
     }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+    .eagle-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fde047, #eab308, #ca8a04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28), inset 0 1px 2px rgba(255,255,255,0.6);
+      flex-shrink: 0;
+      border: 1px solid #fef08a;
+    }
+
+    .eagle-logo svg {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: var(--gold);
+      line-height: 1.25;
+    }
+
+    .brand-text .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--card);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .status.online {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+    }
+    .status.offline {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: var(--card);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.18s;
+      padding: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* البحث الرئيسي */
+    .search-hero {
+      background: linear-gradient(180deg, #16161c 0%, #101014 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 44px 13px 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #09090c;
+      color: var(--text);
+      font-size: 0.96rem;
+      transition: 0.2s;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      color: var(--gold);
+      font-size: 1.05rem;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      left: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 6px;
+      display: none;
+    }
+
+    /* عناوين الأقسام */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 2px 12px 2px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* شبكة المخازن في الوسط */
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .place-card {
+      background: linear-gradient(160deg, #1b1b22 0%, #111116 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .place-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.75;
+    }
+    .place-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      background: linear-gradient(160deg, #22222b 0%, #15151b 100%);
+    }
+    .place-card:active { transform: scale(0.98); }
+
+    .place-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px auto;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    .place-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .place-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .place-meta strong { color: var(--gold); }
+
+    /* شريط الرجوع داخل المخزن */
+    .back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .btn-back {
+      background: #0b0b0f;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* بطاقة العنصر */
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .item-card:hover {
+      border-color: var(--border-gold);
+      background: var(--card-hover);
+    }
+    .item-card.expanded {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+    .item-company {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    .tag-size { background: rgba(250, 204, 21, 0.14); color: #fde047; border-color: rgba(250, 204, 21, 0.3); }
+    .tag-company { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+    .tag-place { background: rgba(192, 132, 252, 0.14); color: #d8b4fe; border-color: rgba(192, 132, 252, 0.3); }
+    .tag-qty { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+    .tag-noqty { background: rgba(156, 163, 175, 0.14); color: #d1d5db; border-color: rgba(156, 163, 175, 0.3); }
+    .tag-date { background: rgba(251, 146, 60, 0.14); color: #fdba74; border-color: rgba(251, 146, 60, 0.3); }
+    .tag-type { background: #0c0c10; color: var(--gold); border-color: var(--border); }
+
+    .item-actions {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-card.expanded .item-actions {
+      display: flex;
+    }
+
+    /* الأزرار */
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      transition: 0.16s;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn-sell {
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 110px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #09090b;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28);
+    }
+    .btn-dark {
+      background: #23232c;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+    }
+
+    /* زر إضافة إطار عائم بالأسفل */
+    .fab-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      z-index: 35;
+    }
+    .fab-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fde047 0%, #eab308 60%, #ca8a04 100%);
+      color: #070709;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: -0.1px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(254, 240, 138, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* القائمة الجانبية (Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -310px;
+      width: 290px;
+      max-width: 85vw;
+      height: 100%;
+      background: #101015;
+      border-left: 1px solid var(--border-gold);
+      z-index: 90;
+      padding: 18px 14px;
+      transition: right 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: -12px 0 36px rgba(0,0,0,0.7);
+    }
+    .drawer.open { right: 0; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .drawer-head strong {
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: right;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-item:hover {
+      border-color: var(--gold);
+      background: var(--card-hover);
+    }
+
+    .sound-state {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .sound-on { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .sound-off { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #141419;
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0a0a0d;
       color: var(--text);
       font-size: 0.95rem;
     }
-
-    input:focus, select:focus {
+    .form-group input:focus, .form-group select:focus {
       outline: none;
-      border-color: var(--primary);
+      border-color: var(--gold);
     }
 
-    .btn-row {
+    .toggle-row {
       display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #fff;
-      transition: 0.15s;
-    }
-
-    .btn-primary { background: var(--primary); flex: 1; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--card-2); }
-    .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .btn-warning { background: var(--warning); color: #0f172a; }
-    .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
-
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .search-bar input { flex: 2; min-width: 180px; }
-    .search-bar select { flex: 1; min-width: 120px; }
-
-    .item-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .item-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       margin-bottom: 8px;
     }
+    .toggle-row span { font-size: 0.88rem; font-weight: 700; }
 
-    .badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
     }
-    .badge-tire { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-    .badge-battery { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #2f2f39;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background-color: var(--gold); }
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background-color: #09090b;
+    }
 
-    .item-details {
+    .qty-quick {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      font-size: 0.88rem;
-      color: #cbd5e1;
+      margin-top: 6px;
+    }
+    .qty-quick button {
+      background: #0d0d12;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      padding: 8px;
+      font-size: 0.8rem;
+    }
+
+    .sale-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--green);
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 10px;
-    }
-
-    .item-details span {
-      color: var(--muted);
-      font-size: 0.78rem;
-      display: block;
-    }
-
-    .qty-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      border-top: 1px solid var(--card-2);
-      padding-top: 10px;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .qty-num {
-      font-size: 1.15rem;
-      font-weight: bold;
-      min-width: 32px;
-      text-align: center;
-      color: #34d399;
     }
 
     .empty {
       text-align: center;
       color: var(--muted);
-      padding: 20px;
-      font-size: 0.9rem;
+      padding: 28px 14px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      font-size: 0.92rem;
     }
+
+    .view { display: none; }
+    .view.active { display: block; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>🛞🔋 مخزون الإطارات والبطاريات</h1>
-      <div id="statusBadge" class="status">جاري الاتصال...</div>
-    </header>
 
-    <!-- نموذج الإضافة والتعديل -->
-    <div class="card">
-      <h2 id="formTitle">➕ إضافة عنصر جديد</h2>
+  <!-- الهيدر العلوي -->
+  <header class="topbar">
+    <div class="brand">
+      <!-- شعار نسر أسود واقعي داخل درع ذهبي -->
+      <div class="eagle-logo" aria-label="شعار النسر">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 18C44 18 39 21 36 25C31 20 20 14 7 15C13 22 18 28 24 32C15 31 8 31 3 34C10 38 18 41 26 42C19 45 12 48 8 52C16 52 25 50 32 47C29 53 26 60 25 67C32 62 38 56 42 50L44 74L38 86L50 80L62 86L56 74L58 50C62 56 68 62 75 67C74 60 71 53 68 47C75 50 84 52 92 52C88 48 81 45 74 42C82 41 90 38 97 34C92 31 85 31 76 32C82 28 87 22 93 15C80 14 69 20 64 25C61 21 56 18 50 18Z" fill="#09090B"/>
+          <path d="M46 27C49 25 53 25 57 27L59 30L54 31L51 35L47 32L46 27Z" fill="#FACC15"/>
+          <circle cx="51" cy="28" r="1.2" fill="#09090B"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>مخزون الإطارات والبطاريات</h1>
+        <div class="sub">نظام الإدارة المركزي والمزامنة اللحظية</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="statusBadge" class="status">جاري الاتصال...</div>
+      <button type="button" id="openDrawerBtn" class="icon-btn" title="الخيارات الجانبية">☰</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== الواجهة الأساسية ===== -->
+    <section id="viewHome" class="view active">
+      <div class="search-hero">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="homeSearch" placeholder="ابحث بالقياس (مثل 205 أو 16) أو الشركة أو المكان..." />
+          <button type="button" id="clearHomeSearch" class="clear-search">✕</button>
+        </div>
+      </div>
+
+      <!-- نتائج البحث المقارب -->
+      <div id="homeSearchResultsWrap" style="display:none;">
+        <div class="section-head">
+          <h2>نتائج البحث المقاربة</h2>
+          <span id="homeSearchCount" class="pill-count">0</span>
+        </div>
+        <div id="homeSearchResults"></div>
+      </div>
+
+      <!-- شبكة أماكن التخزين في الوسط -->
+      <div id="placesSection">
+        <div class="section-head">
+          <h2>أماكن التخزين والمخازن</h2>
+          <span id="placesCount" class="pill-count">0</span>
+        </div>
+        <div id="placesGrid" class="places-grid">
+          <div class="empty">جاري تحميل المخازن...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== واجهة عرض مخزن محدد ===== -->
+    <section id="viewPlace" class="view">
+      <div class="back-bar">
+        <button type="button" id="backFromPlace" class="btn-back">← رجوع للمخازن</button>
+        <strong id="selectedPlaceTitle" style="color: var(--gold);"></strong>
+        <span id="selectedPlaceCount" class="pill-count">0</span>
+      </div>
+      <div id="placeItemsList"></div>
+    </section>
+
+    <!-- ===== واجهة آخر المبيعات ===== -->
+    <section id="viewSales" class="view">
+      <div class="back-bar">
+        <button type="button" id="backFromSales" class="btn-back">← الرئيسية</button>
+        <strong style="color: var(--gold);">آخر المبيعات</strong>
+        <span id="salesCount" class="pill-count">0</span>
+      </div>
+      <div id="salesList"></div>
+    </section>
+
+    <!-- ===== واجهة التحكم بالمخزون ===== -->
+    <section id="viewManage" class="view">
+      <div class="back-bar">
+        <button type="button" id="backFromManage" class="btn-back">← الرئيسية</button>
+        <strong style="color: var(--gold);">التحكم بالمخزون</strong>
+        <span id="manageCount" class="pill-count">0</span>
+      </div>
+
+      <div class="search-hero" style="margin-bottom: 12px;">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="manageSearch" placeholder="ابحث داخل كل المخزون للتعديل أو الحذف..." />
+          <button type="button" id="clearManageSearch" class="clear-search">✕</button>
+        </div>
+      </div>
+      <div id="manageItemsList"></div>
+    </section>
+
+  </main>
+
+  <!-- زر إضافة إطار جديد في الأسفل -->
+  <div class="fab-bar">
+    <button type="button" id="openAddModalBtn" class="fab-btn">
+      <span>＋</span>
+      <span>إضافة إطار جديد</span>
+    </button>
+  </div>
+
+  <!-- القائمة الجانبية -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="drawer">
+    <div class="drawer-head">
+      <strong>القائمة الجانبية</strong>
+      <button type="button" id="closeDrawerBtn" class="btn-dark" style="padding:6px 10px;">✕</button>
+    </div>
+
+    <button type="button" class="drawer-item" data-nav="home">
+      <span>🏠 الواجهة الرئيسية</span>
+    </button>
+
+    <button type="button" class="drawer-item" data-nav="sales">
+      <span>🧾 آخر المبيعات</span>
+    </button>
+
+    <button type="button" class="drawer-item" data-nav="manage">
+      <span>⚙️ التحكم بالمخزون</span>
+    </button>
+
+    <button type="button" id="toggleSoundBtn" class="drawer-item">
+      <span>🔊 صوت الضغط</span>
+      <span id="soundStateBadge" class="sound-state sound-on">مفعّل</span>
+    </button>
+  </aside>
+
+  <!-- نافذة إضافة / تعديل عنصر -->
+  <div id="itemModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="itemModalTitle">إضافة إطار جديد</h3>
+        <button type="button" id="closeItemModal" class="btn-dark" style="padding:6px 10px;">✕</button>
+      </div>
       <form id="itemForm">
         <input type="hidden" id="editId" />
-        <div class="grid">
-          <div>
-            <label>اسم المكان / المخزن</label>
-            <input type="text" id="place" placeholder="مثلاً: مخزن النجف" required />
+
+        <div class="form-group">
+          <label>النوع</label>
+          <select id="type" required>
+            <option value="إطار">إطار</option>
+            <option value="بطارية">بطارية</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>قياس الإطار / السعة</label>
+          <input type="text" id="size" placeholder="مثال: 205/55R16 أو 70Ah" required />
+        </div>
+
+        <div class="form-group">
+          <label>اسم شركة الإطار</label>
+          <input type="text" id="company" placeholder="مثال: ميشلان / بريدجستون / بوسش" required />
+        </div>
+
+        <div class="form-group">
+          <div class="toggle-row">
+            <span>تفعيل تحديد العدد</span>
+            <label class="switch">
+              <input type="checkbox" id="useQtyToggle" checked />
+              <span class="slider"></span>
+            </label>
           </div>
-          <div>
-            <label>النوع</label>
-            <select id="type" required>
-              <option value="إطار">إطار</option>
-              <option value="بطارية">بطارية</option>
-            </select>
-          </div>
-          <div>
-            <label>اسم الشركة</label>
-            <input type="text" id="company" placeholder="مثلاً: ميشلان / بوسش" required />
-          </div>
-          <div>
-            <label>القياس / السعة</label>
-            <input type="text" id="size" placeholder="205/55R16 أو 70Ah" required />
-          </div>
-          <div>
-            <label>سنة الإنتاج</label>
-            <input type="number" id="year" placeholder="2026" min="2000" max="2035" required />
-          </div>
-          <div>
-            <label>العدد</label>
-            <input type="number" id="quantity" placeholder="4" min="0" required />
+          <div id="qtyInputWrap">
+            <label>العدد (يدعم 0.5 للمفرد أو 1 للزوج)</label>
+            <input type="number" id="quantity" step="0.5" min="0" placeholder="مثال: 4 أو 2.5" />
           </div>
         </div>
-        <div class="btn-row">
-          <button type="submit" id="submitBtn" class="btn-primary">حفظ ومزامنة</button>
-          <button type="button" id="cancelEditBtn" class="btn-secondary" style="display:none;">إلغاء التعديل</button>
+
+        <div class="form-group">
+          <label>اسم المكان المخزون فيه</label>
+          <input type="text" id="place" list="placesDatalist" placeholder="مثال: مخزن أحمد" required />
+          <datalist id="placesDatalist"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label>تفاصيل المكان (اختياري)</label>
+          <input type="text" id="placeDetails" placeholder="مثال: طابق 1 - الجهة اليمنى" />
+        </div>
+
+        <div class="form-group">
+          <label>سنة الإنتاج (اختياري)</label>
+          <input type="number" id="year" placeholder="2026" min="2000" max="2035" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="submit" id="saveItemBtn" class="btn-gold" style="flex:1;">حفظ ومزامنة</button>
+          <button type="button" id="cancelItemModal" class="btn-dark">إلغاء</button>
         </div>
       </form>
     </div>
+  </div>
 
-    <!-- البحث والفلترة -->
-    <div class="card">
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="🔍 ابحث باسم المكان، الشركة، القياس، أو السنة..." />
-        <select id="filterType">
-          <option value="الكل">الكل</option>
-          <option value="إطار">إطارات فقط</option>
-          <option value="بطارية">بطاريات فقط</option>
-        </select>
+  <!-- نافذة البيع -->
+  <div id="sellModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>إتمام عملية بيع</h3>
+        <button type="button" id="closeSellModal" class="btn-dark" style="padding:6px 10px;">✕</button>
       </div>
-    </div>
-
-    <!-- قائمة العناصر -->
-    <div class="card">
-      <h2>📋 القائمة المباشرة (<span id="totalCount">0</span> سجل)</h2>
-      <div id="itemsList">
-        <div class="empty">جاري تحميل البيانات...</div>
-      </div>
+      <div id="sellItemInfo" style="background:#0c0c10; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.9rem;"></div>
+      <form id="sellForm">
+        <input type="hidden" id="sellItemId" />
+        <div class="form-group">
+          <label>كم السعر؟</label>
+          <input type="number" id="sellPrice" step="any" min="0" placeholder="أدخل السعر" required />
+        </div>
+        <div class="form-group">
+          <label>الكمية (1 = زوج، 0.5 = تك / مفرد)</label>
+          <input type="number" id="sellQty" step="0.5" min="0.5" value="1" required />
+          <div class="qty-quick">
+            <button type="button" data-quick-qty="0.5">0.5 (مفرد)</button>
+            <button type="button" data-quick-qty="1">1 (زوج)</button>
+            <button type="button" data-quick-qty="2">2 (زوجين)</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="submit" class="btn-sell" style="padding:12px;">تأكيد البيع</button>
+          <button type="button" id="cancelSellModal" class="btn-dark">إلغاء</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -296,35 +911,64 @@
       appId: "1:59998607576:web:24bdc4885781c51cc0dfad"
     };
 
-    const statusBadge = document.getElementById("statusBadge");
-    const itemsListEl = document.getElementById("itemsList");
-    const form = document.getElementById("itemForm");
-    const editIdInput = document.getElementById("editId");
-    const formTitle = document.getElementById("formTitle");
-    const submitBtn = document.getElementById("submitBtn");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
-    const searchInput = document.getElementById("searchInput");
-    const filterType = document.getElementById("filterType");
-
-    let allItems = [];
-
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const itemsRef = ref(db, "inventory");
+    const salesRef = ref(db, "sales");
 
-    // مراقبة حالة الاتصال
-    const connectedRef = ref(db, ".info/connected");
-    onValue(connectedRef, (snap) => {
+    let allItems = [];
+    let allSales = [];
+    let currentPlace = null;
+    let expandedItemId = null;
+
+    // ===== الصوت الهادئ الخفيف (Web Audio API) =====
+    let soundEnabled = localStorage.getItem("eagle_sound") !== "off";
+    let audioCtx = null;
+    function playSoftClick() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(380, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime); // هادئ جداً وخفيف
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (_) {}
+    }
+
+    function updateSoundUI() {
+      const badge = document.getElementById("soundStateBadge");
+      badge.textContent = soundEnabled ? "مفعّل" : "مكتوم";
+      badge.className = "sound-state " + (soundEnabled ? "sound-on" : "sound-off");
+    }
+    updateSoundUI();
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("button, .place-card, .item-card, .switch")) {
+        playSoftClick();
+      }
+    });
+
+    // ===== حالة الاتصال =====
+    const statusBadge = document.getElementById("statusBadge");
+    onValue(ref(db, ".info/connected"), (snap) => {
       if (snap.val() === true) {
-        statusBadge.textContent = "متصل لحظياً ✅";
+        statusBadge.textContent = "متصل لحظياً";
         statusBadge.className = "status online";
       } else {
-        statusBadge.textContent = "غير متصل ❌";
+        statusBadge.textContent = "غير متصل";
         statusBadge.className = "status offline";
       }
     });
 
-    // الاستماع الفوري لأي إضافة أو تعديل أو حذف
+    // ===== تحميل المخزون =====
     onValue(itemsRef, (snapshot) => {
       const data = snapshot.val();
       allItems = [];
@@ -334,140 +978,445 @@
         });
         allItems.reverse();
       }
-      renderList();
-    }, (error) => {
-      statusBadge.textContent = "خطأ في الاتصال ⚠️";
-      statusBadge.className = "status offline";
-      itemsListEl.innerHTML = `<div class="empty">تعذر تحميل البيانات: ${escapeHtml(error.message)}</div>`;
+      renderPlacesDatalist();
+      renderHome();
+      if (currentPlace) renderPlaceItems();
+      renderManage();
     });
 
-    // حفظ عنصر جديد أو تعديل عنصر حالي
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      submitBtn.disabled = true;
-
-      const itemData = {
-        place: document.getElementById("place").value.trim(),
-        type: document.getElementById("type").value,
-        company: document.getElementById("company").value.trim(),
-        size: document.getElementById("size").value.trim(),
-        year: Number(document.getElementById("year").value),
-        quantity: Number(document.getElementById("quantity").value),
-        updatedAt: Date.now()
-      };
-
-      const id = editIdInput.value;
-      try {
-        if (id) {
-          await update(ref(db, `inventory/${id}`), itemData);
-          resetForm();
-        } else {
-          await push(itemsRef, itemData);
-          form.reset();
-        }
-      } catch (err) {
-        alert("حدث خطأ أثناء الحفظ: " + err.message);
-      } finally {
-        submitBtn.disabled = false;
+    // ===== تحميل المبيعات =====
+    onValue(salesRef, (snapshot) => {
+      const data = snapshot.val();
+      allSales = [];
+      if (data) {
+        Object.keys(data).forEach((key) => {
+          allSales.push({ id: key, ...data[key] });
+        });
+        allSales.sort((a, b) => (b.soldAt || 0) - (a.soldAt || 0));
       }
+      renderSales();
     });
 
-    function resetForm() {
-      form.reset();
-      editIdInput.value = "";
-      formTitle.textContent = "➕ إضافة عنصر جديد";
-      submitBtn.textContent = "حفظ ومزامنة";
-      cancelEditBtn.style.display = "none";
+    // ===== التنقل بين الواجهات =====
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    cancelEditBtn.addEventListener("click", resetForm);
-    searchInput.addEventListener("input", renderList);
-    filterType.addEventListener("change", renderList);
+    // القائمة الجانبية
+    const drawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    function openDrawer() { drawer.classList.add("open"); drawerBackdrop.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); }
 
-    // تفعيل الأزرار بشكل مضمون على جميع الهواتف (Event Delegation)
-    itemsListEl.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
 
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-      const item = allItems.find((x) => x.id === id);
-      if (!item) return;
-
-      if (action === "dec") {
-        const newQty = item.quantity - 1;
-        if (newQty < 0) return;
-        await update(ref(db, `inventory/${id}`), { quantity: newQty, updatedAt: Date.now() });
-      } else if (action === "inc") {
-        await update(ref(db, `inventory/${id}`), { quantity: item.quantity + 1, updatedAt: Date.now() });
-      } else if (action === "edit") {
-        editIdInput.value = item.id;
-        document.getElementById("place").value = item.place;
-        document.getElementById("type").value = item.type;
-        document.getElementById("company").value = item.company;
-        document.getElementById("size").value = item.size;
-        document.getElementById("year").value = item.year;
-        document.getElementById("quantity").value = item.quantity;
-        formTitle.textContent = "✏️ تعديل العنصر";
-        submitBtn.textContent = "تحديث البيانات";
-        cancelEditBtn.style.display = "inline-block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (action === "delete") {
-        if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) return;
-        await remove(ref(db, `inventory/${id}`));
-      }
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nav = btn.dataset.nav;
+        closeDrawer();
+        if (nav === "home") { currentPlace = null; showView("viewHome"); }
+        if (nav === "sales") showView("viewSales");
+        if (nav === "manage") showView("viewManage");
+      });
     });
 
-    function renderList() {
-      const q = searchInput.value.trim().toLowerCase();
-      const ft = filterType.value;
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("eagle_sound", soundEnabled ? "on" : "off");
+      updateSoundUI();
+    });
 
-      const filtered = allItems.filter((item) => {
-        const matchType = ft === "الكل" || item.type === ft;
-        const text = `${item.place} ${item.company} ${item.size} ${item.year} ${item.type}`.toLowerCase();
-        const matchQuery = !q || text.includes(q);
-        return matchType && matchQuery;
+    document.getElementById("backFromPlace").addEventListener("click", () => { currentPlace = null; showView("viewHome"); });
+    document.getElementById("backFromSales").addEventListener("click", () => showView("viewHome"));
+    document.getElementById("backFromManage").addEventListener("click", () => showView("viewHome"));
+
+    // ===== البحث التقريبي الذكي =====
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[\s\/\-_.,]/g, "");
+    }
+
+    function fuzzyMatch(item, query) {
+      if (!query.trim()) return true;
+      const rawHay = `${item.size} ${item.company} ${item.place} ${item.placeDetails || ""} ${item.type} ${item.year || ""}`.toLowerCase();
+      const normHay = normalizeText(rawHay);
+      const tokens = query.trim().toLowerCase().split(/\s+/);
+      return tokens.every((t) => rawHay.includes(t) || normHay.includes(normalizeText(t)));
+    }
+
+    function formatQty(item) {
+      if (item.hasQty === false || item.quantity === null || item.quantity === undefined || item.quantity === "") {
+        return { text: "بلا عدد", has: false };
+      }
+      const q = Number(item.quantity);
+      return { text: `العدد: ${q}`, has: true };
+    }
+
+    function formatDate(ts) {
+      if (!ts) return "غير محدد";
+      const d = new Date(ts);
+      return d.toLocaleDateString("ar-IQ", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return "غير محدد";
+      const d = new Date(ts);
+      return d.toLocaleString("ar-IQ", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    // ===== رسم الواجهة الرئيسية =====
+    const homeSearch = document.getElementById("homeSearch");
+    const clearHomeSearch = document.getElementById("clearHomeSearch");
+
+    homeSearch.addEventListener("input", () => {
+      clearHomeSearch.style.display = homeSearch.value ? "block" : "none";
+      renderHome();
+    });
+    clearHomeSearch.addEventListener("click", () => {
+      homeSearch.value = "";
+      clearHomeSearch.style.display = "none";
+      renderHome();
+    });
+
+    function renderHome() {
+      const q = homeSearch.value.trim();
+      const resultsWrap = document.getElementById("homeSearchResultsWrap");
+      const placesSection = document.getElementById("placesSection");
+
+      if (q) {
+        resultsWrap.style.display = "block";
+        placesSection.style.display = "none";
+        const matched = allItems.filter((item) => fuzzyMatch(item, q));
+        document.getElementById("homeSearchCount").textContent = matched.length;
+        const container = document.getElementById("homeSearchResults");
+        if (!matched.length) {
+          container.innerHTML = `<div class="empty">لا توجد نتائج مقاربة لـ "${escapeHtml(q)}".</div>`;
+          return;
+        }
+        container.innerHTML = matched.map((item) => renderItemCard(item, false)).join("");
+      } else {
+        resultsWrap.style.display = "none";
+        placesSection.style.display = "block";
+        renderPlacesGrid();
+      }
+    }
+
+    function renderPlacesGrid() {
+      const map = new Map();
+      allItems.forEach((item) => {
+        const p = (item.place || "بدون مكان").trim();
+        map.set(p, (map.get(p) || 0) + 1);
       });
+      const places = Array.from(map.entries());
+      document.getElementById("placesCount").textContent = places.length;
 
-      document.getElementById("totalCount").textContent = filtered.length;
-
-      if (filtered.length === 0) {
-        itemsListEl.innerHTML = `<div class="empty">لا توجد سجلات مطابقة.</div>`;
+      const grid = document.getElementById("placesGrid");
+      if (!places.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">لا توجد مخازن مسجلة بعد. اضغط «إضافة إطار جديد» بالأسفل للبدء.</div>`;
         return;
       }
 
-      itemsListEl.innerHTML = filtered.map((item) => {
-        const badgeClass = item.type === "إطار" ? "badge-tire" : "badge-battery";
-        const icon = item.type === "إطار" ? "🛞" : "🔋";
+      grid.innerHTML = places.map(([name, count]) => `
+        <div class="place-card" data-place="${escapeHtml(name)}">
+          <div class="place-icon">🏢</div>
+          <div class="place-name">${escapeHtml(name)}</div>
+          <div class="place-meta">المسجّل: <strong>${count}</strong> عنصر</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPlacesDatalist() {
+      const unique = [...new Set(allItems.map((i) => (i.place || "").trim()).filter(Boolean))];
+      document.getElementById("placesDatalist").innerHTML = unique.map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+    }
+
+    document.getElementById("placesGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".place-card");
+      if (!card) return;
+      currentPlace = card.dataset.place;
+      expandedItemId = null;
+      document.getElementById("selectedPlaceTitle").textContent = currentPlace;
+      renderPlaceItems();
+      showView("viewPlace");
+    });
+
+    function renderPlaceItems() {
+      const list = allItems.filter((i) => (i.place || "بدون مكان").trim() === currentPlace);
+      document.getElementById("selectedPlaceCount").textContent = list.length;
+      const el = document.getElementById("placeItemsList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">هذا المخزن فارغ حالياً.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item) => renderItemCard(item, false)).join("");
+    }
+
+    // ===== رسم التحكم بالمخزون =====
+    const manageSearch = document.getElementById("manageSearch");
+    const clearManageSearch = document.getElementById("clearManageSearch");
+
+    manageSearch.addEventListener("input", () => {
+      clearManageSearch.style.display = manageSearch.value ? "block" : "none";
+      renderManage();
+    });
+    clearManageSearch.addEventListener("click", () => {
+      manageSearch.value = "";
+      clearManageSearch.style.display = "none";
+      renderManage();
+    });
+
+    function renderManage() {
+      const q = manageSearch.value.trim();
+      const list = allItems.filter((i) => fuzzyMatch(i, q));
+      document.getElementById("manageCount").textContent = list.length;
+      const el = document.getElementById("manageItemsList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">لا توجد سجلات مطابقة.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item) => renderItemCard(item, true)).join("");
+    }
+
+    // ===== رسم بطاقة العنصر =====
+    function renderItemCard(item, isManage) {
+      const qtyInfo = formatQty(item);
+      const isExpanded = isManage || expandedItemId === item.id;
+      const dateStr = formatDate(item.createdAt || item.updatedAt);
+      const placeFull = item.placeDetails ? `${item.place} (${item.placeDetails})` : (item.place || "بدون مكان");
+
+      return `
+        <div class="item-card ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${escapeHtml(item.size)}</div>
+              <div class="item-company">${escapeHtml(item.company)}</div>
+            </div>
+            <span class="tag ${qtyInfo.has ? "tag-qty" : "tag-noqty"}">${escapeHtml(qtyInfo.text)}</span>
+          </div>
+
+          <div class="tags">
+            <span class="tag tag-type">${escapeHtml(item.type || "إطار")}</span>
+            <span class="tag tag-place">📍 ${escapeHtml(placeFull)}</span>
+            ${item.year ? `<span class="tag tag-company">سنة: ${escapeHtml(String(item.year))}</span>` : ""}
+            <span class="tag tag-date">📅 ${escapeHtml(dateStr)}</span>
+          </div>
+
+          <div class="item-actions">
+            <button type="button" class="btn-sell" data-action="sell" data-id="${item.id}">بيع</button>
+            ${isManage ? `
+              <button type="button" class="btn-dark" data-action="edit" data-id="${item.id}">تعديل</button>
+              <button type="button" class="btn-danger" data-action="delete" data-id="${item.id}">حذف</button>
+            ` : `
+              <button type="button" class="btn-dark" data-action="edit" data-id="${item.id}">تعديل</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== رسم آخر المبيعات =====
+    function renderSales() {
+      document.getElementById("salesCount").textContent = allSales.length;
+      const el = document.getElementById("salesList");
+      if (!allSales.length) {
+        el.innerHTML = `<div class="empty">لا توجد عمليات بيع مسجلة بعد.</div>`;
+        return;
+      }
+      el.innerHTML = allSales.map((s) => {
+        const qLabel = Number(s.qty) === 0.5 ? "0.5 (مفرد/تك)" : (Number(s.qty) === 1 ? "1 (زوج)" : `${s.qty} زوج`);
         return `
-          <div class="item-card">
-            <div class="item-header">
-              <strong>📍 ${escapeHtml(item.place)}</strong>
-              <span class="badge ${badgeClass}">${icon} ${escapeHtml(item.type)}</span>
+          <div class="sale-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong style="color:var(--gold); font-size:0.98rem;">${escapeHtml(s.size)} — ${escapeHtml(s.company)}</strong>
+              <strong style="color:#34d399; font-size:0.95rem;">${escapeHtml(String(s.price))}</strong>
             </div>
-            <div class="item-details">
-              <div><span>الشركة</span>${escapeHtml(item.company)}</div>
-              <div><span>القياس</span>${escapeHtml(item.size)}</div>
-              <div><span>سنة الإنتاج</span>${escapeHtml(String(item.year))}</div>
-            </div>
-            <div class="qty-box">
-              <div class="qty-controls">
-                <button type="button" class="btn-secondary btn-sm" data-action="dec" data-id="${item.id}">➖</button>
-                <span class="qty-num">${item.quantity}</span>
-                <button type="button" class="btn-success btn-sm" data-action="inc" data-id="${item.id}">➕</button>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn-warning btn-sm" data-action="edit" data-id="${item.id}">تعديل</button>
-                <button type="button" class="btn-danger btn-sm" data-action="delete" data-id="${item.id}">حذف</button>
-              </div>
+            <div class="tags" style="margin-top:6px;">
+              <span class="tag tag-qty">الكمية: ${escapeHtml(qLabel)}</span>
+              <span class="tag tag-place">📍 ${escapeHtml(s.place || "")}</span>
+              <span class="tag tag-date">🕒 ${escapeHtml(formatDateTime(s.soldAt))}</span>
             </div>
           </div>
         `;
       }).join("");
     }
 
+    // ===== تفاعل الضغط على البطاقات والأزرار =====
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (btn) {
+        e.stopPropagation();
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const item = allItems.find((x) => x.id === id);
+        if (!item) return;
+
+        if (action === "sell") openSellModal(item);
+        if (action === "edit") openItemModal(item);
+        if (action === "delete") {
+          if (!confirm(`هل أنت متأكد من حذف (${item.size} - ${item.company})؟`)) return;
+          await remove(ref(db, `inventory/${id}`));
+        }
+        return;
+      }
+
+      const card = e.target.closest(".item-card[data-card-id]");
+      if (card && !card.closest("#viewManage")) {
+        const id = card.dataset.cardId;
+        expandedItemId = expandedItemId === id ? null : id;
+        renderHome();
+        if (currentPlace) renderPlaceItems();
+      }
+    });
+
+    // ===== نافذة إضافة / تعديل عنصر =====
+    const itemModalBackdrop = document.getElementById("itemModalBackdrop");
+    const itemForm = document.getElementById("itemForm");
+    const useQtyToggle = document.getElementById("useQtyToggle");
+    const qtyInputWrap = document.getElementById("qtyInputWrap");
+
+    useQtyToggle.addEventListener("change", () => {
+      qtyInputWrap.style.display = useQtyToggle.checked ? "block" : "none";
+    });
+
+    function openItemModal(item = null) {
+      if (item) {
+        document.getElementById("itemModalTitle").textContent = "تعديل بيانات العنصر";
+        document.getElementById("saveItemBtn").textContent = "تحديث وحفظ";
+        document.getElementById("editId").value = item.id;
+        document.getElementById("type").value = item.type || "إطار";
+        document.getElementById("size").value = item.size || "";
+        document.getElementById("company").value = item.company || "";
+        document.getElementById("place").value = item.place || "";
+        document.getElementById("placeDetails").value = item.placeDetails || "";
+        document.getElementById("year").value = item.year || "";
+        const hasQ = item.hasQty !== false && item.quantity !== null && item.quantity !== undefined && item.quantity !== "";
+        useQtyToggle.checked = hasQ;
+        qtyInputWrap.style.display = hasQ ? "block" : "none";
+        document.getElementById("quantity").value = hasQ ? item.quantity : "";
+      } else {
+        itemForm.reset();
+        document.getElementById("itemModalTitle").textContent = "إضافة إطار جديد";
+        document.getElementById("saveItemBtn").textContent = "حفظ ومزامنة";
+        document.getElementById("editId").value = "";
+        useQtyToggle.checked = true;
+        qtyInputWrap.style.display = "block";
+        if (currentPlace) document.getElementById("place").value = currentPlace;
+      }
+      itemModalBackdrop.classList.add("open");
+    }
+
+    function closeItemModal() { itemModalBackdrop.classList.remove("open"); }
+    document.getElementById("openAddModalBtn").addEventListener("click", () => openItemModal(null));
+    document.getElementById("closeItemModal").addEventListener("click", closeItemModal);
+    document.getElementById("cancelItemModal").addEventListener("click", closeItemModal);
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveItemBtn");
+      saveBtn.disabled = true;
+
+      const hasQty = useQtyToggle.checked;
+      const qtyVal = document.getElementById("quantity").value;
+      const id = document.getElementById("editId").value;
+
+      const payload = {
+        type: document.getElementById("type").value,
+        size: document.getElementById("size").value.trim(),
+        company: document.getElementById("company").value.trim(),
+        place: document.getElementById("place").value.trim(),
+        placeDetails: document.getElementById("placeDetails").value.trim(),
+        year: document.getElementById("year").value ? Number(document.getElementById("year").value) : "",
+        hasQty: hasQty && qtyVal !== "",
+        quantity: hasQty && qtyVal !== "" ? Number(qtyVal) : null,
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (id) {
+          await update(ref(db, `inventory/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          await push(itemsRef, payload);
+        }
+        closeItemModal();
+      } catch (err) {
+        alert("خطأ أثناء الحفظ: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // ===== نافذة البيع =====
+    const sellModalBackdrop = document.getElementById("sellModalBackdrop");
+    const sellForm = document.getElementById("sellForm");
+
+    function openSellModal(item) {
+      document.getElementById("sellItemId").value = item.id;
+      document.getElementById("sellPrice").value = "";
+      document.getElementById("sellQty").value = "1";
+      const qTxt = formatQty(item).text;
+      document.getElementById("sellItemInfo").innerHTML = `
+        <strong style="color:var(--gold);">${escapeHtml(item.size)}</strong> — ${escapeHtml(item.company)}<br>
+        <span style="color:var(--muted); font-size:0.8rem;">المكان: ${escapeHtml(item.place || "")} | ${escapeHtml(qTxt)}</span>
+      `;
+      sellModalBackdrop.classList.add("open");
+    }
+
+    function closeSellModal() { sellModalBackdrop.classList.remove("open"); }
+    document.getElementById("closeSellModal").addEventListener("click", closeSellModal);
+    document.getElementById("cancelSellModal").addEventListener("click", closeSellModal);
+
+    document.querySelectorAll("[data-quick-qty]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("sellQty").value = b.dataset.quickQty;
+      });
+    });
+
+    sellForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("sellItemId").value;
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+
+      const price = Number(document.getElementById("sellPrice").value);
+      const qty = Number(document.getElementById("sellQty").value);
+
+      try {
+        // تسجيل عملية البيع في سجل آخر المبيعات
+        await push(salesRef, {
+          itemId: item.id,
+          type: item.type || "إطار",
+          size: item.size || "",
+          company: item.company || "",
+          place: item.place || "",
+          qty: qty,
+          price: price,
+          soldAt: Date.now()
+        });
+
+        // خصم من المخزون إذا كان العنصر له عدد محدد
+        if (item.hasQty !== false && item.quantity !== null && item.quantity !== undefined && item.quantity !== "") {
+          const newQty = Math.max(0, Number(item.quantity) - qty);
+          await update(ref(db, `inventory/${id}`), { quantity: newQty, updatedAt: Date.now() });
+        }
+
+        closeSellModal();
+        alert("تم تسجيل البيع بنجاح ✅");
+      } catch (err) {
+        alert("خطأ أثناء البيع: " + err.message);
+      }
+    });
+
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
