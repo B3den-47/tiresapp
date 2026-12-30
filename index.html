@@ -83,12 +83,15 @@
       box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28), inset 0 1px 2px rgba(255,255,255,0.6);
       flex-shrink: 0;
       border: 1px solid #fef08a;
+      padding: 2px;
     }
 
-    .eagle-logo svg {
-      width: 36px;
-      height: 36px;
+    .eagle-logo img {
+      width: 100%;
+      height: 100%;
       display: block;
+      object-fit: cover;
+      border-radius: 11px;
     }
 
     .brand-text h1 {
@@ -663,6 +666,18 @@
       font-size: 0.92rem;
     }
 
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .filters select { width: 100%; min-width: 0; padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border-gold); background: #0a0a0d; color: var(--text); font-size: 0.9rem; }
+    .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .periods button { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 2px; font-size: 0.78rem; }
+    .periods button.active { background: var(--gold); color: #09090b; border-color: var(--gold); }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .summary div { background: var(--card); border: 1px solid var(--border-gold); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 0.72rem; color: var(--muted); }
+    .summary strong { display: block; margin-top: 4px; font-size: 1rem; color: var(--gold); overflow-wrap: anywhere; }
+    .summary-note { font-size: 0.74rem; color: var(--muted); margin: 6px 2px 12px; }
+    .sale-card { cursor: pointer; }
+    .sale-card:hover { border-color: var(--border-gold); }
+
     .view { display: none; }
     .view.active { display: block; }
   </style>
@@ -672,13 +687,8 @@
   <!-- الهيدر العلوي -->
   <header class="topbar">
     <div class="brand">
-      <!-- شعار نسر أسود واقعي داخل درع ذهبي -->
-      <div class="eagle-logo" aria-label="شعار النسر">
-        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M50 18C44 18 39 21 36 25C31 20 20 14 7 15C13 22 18 28 24 32C15 31 8 31 3 34C10 38 18 41 26 42C19 45 12 48 8 52C16 52 25 50 32 47C29 53 26 60 25 67C32 62 38 56 42 50L44 74L38 86L50 80L62 86L56 74L58 50C62 56 68 62 75 67C74 60 71 53 68 47C75 50 84 52 92 52C88 48 81 45 74 42C82 41 90 38 97 34C92 31 85 31 76 32C82 28 87 22 93 15C80 14 69 20 64 25C61 21 56 18 50 18Z" fill="#09090B"/>
-          <path d="M46 27C49 25 53 25 57 27L59 30L54 31L51 35L47 32L46 27Z" fill="#FACC15"/>
-          <circle cx="51" cy="28" r="1.2" fill="#09090B"/>
-        </svg>
+      <div class="eagle-logo">
+        <img src="logo.png" alt="شعار النسر" />
       </div>
       <div class="brand-text">
         <h1>مجمع الأمين</h1>
@@ -698,7 +708,7 @@
       <div class="search-hero">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="homeSearch" placeholder="ابحث بالقياس (مثل 205 أو 16) أو الشركة أو المكان..." />
+          <input type="text" id="homeSearch" placeholder="بحث" />
           <button type="button" id="clearHomeSearch" class="clear-search">✕</button>
         </div>
       </div>
@@ -741,6 +751,13 @@
         <strong style="color: var(--gold);">آخر المبيعات</strong>
         <span id="salesCount" class="pill-count">0</span>
       </div>
+      <div id="salesPeriods" class="periods">
+        <button type="button" data-period="all" class="active">الكل</button>
+        <button type="button" data-period="1">اليوم</button>
+        <button type="button" data-period="7">آخر 7 أيام</button>
+        <button type="button" data-period="30">آخر 30 يوماً</button>
+      </div>
+      <div id="salesSummary"></div>
       <div id="salesList"></div>
     </section>
 
@@ -755,9 +772,13 @@
       <div class="search-hero" style="margin-bottom: 12px;">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="manageSearch" placeholder="ابحث داخل كل المخزون للتعديل أو الحذف..." />
+          <input type="text" id="manageSearch" placeholder="بحث" />
           <button type="button" id="clearManageSearch" class="clear-search">✕</button>
         </div>
+      </div>
+      <div class="filters">
+        <select id="filterPlace" aria-label="المكان"><option value="">كل الأماكن</option></select>
+        <select id="filterRim" aria-label="الويل"><option value="">كل الويلات</option></select>
       </div>
       <div id="manageItemsList"></div>
     </section>
@@ -847,7 +868,12 @@
 
         <div class="form-group">
           <label>سنة الإنتاج (اختياري)</label>
-          <input type="number" id="year" min="2000" max="2035" />
+          <input type="text" id="year" inputmode="numeric" maxlength="4" placeholder="مثل 25 أو 2025" />
+        </div>
+
+        <div class="form-group">
+          <label>كلفة الإطار (اختياري، للإطار الواحد)</label>
+          <input type="number" id="cost" step="any" min="0" />
         </div>
 
         <div style="display:flex; gap:8px; margin-top:14px;">
@@ -869,7 +895,7 @@
       <form id="sellForm">
         <input type="hidden" id="sellItemId" />
         <div class="form-group">
-          <label>كم السعر؟ (اختياري)</label>
+          <label>كم السعر الكلي للعملية؟ (اختياري)</label>
           <input type="number" id="sellPrice" step="any" min="0" placeholder="أدخل السعر" />
         </div>
         <div class="form-group">
@@ -884,6 +910,36 @@
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="submit" class="btn-sell" style="padding:12px;">تأكيد البيع</button>
           <button type="button" id="cancelSellModal" class="btn-dark">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل / حذف البيع -->
+  <div id="saleModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تعديل عملية البيع</h3>
+        <button type="button" id="closeSaleModal" class="btn-dark" style="padding:6px 10px;">✕</button>
+      </div>
+      <div id="saleInfo" style="color:var(--gold); font-weight:800; margin-bottom:12px;"></div>
+      <form id="saleForm">
+        <input type="hidden" id="saleId" />
+        <div class="form-group">
+          <label>السعر الكلي للعملية (اختياري)</label>
+          <input type="number" id="salePrice" step="any" min="0" />
+        </div>
+        <div class="form-group">
+          <label>الكمية (1 = زوج، 0.5 = مفرد)</label>
+          <input type="number" id="saleQty" step="0.5" min="0.5" required />
+        </div>
+        <div class="form-group">
+          <label>المكان</label>
+          <input type="text" id="salePlace" list="placesDatalist" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="submit" id="saveSaleBtn" class="btn-gold" style="flex:1;">حفظ التعديل</button>
+          <button type="button" id="deleteSaleBtn" class="btn-danger">حذف البيع</button>
         </div>
       </form>
     </div>
@@ -975,7 +1031,7 @@
     updateSoundUI();
 
     document.addEventListener("click", (e) => {
-      if (e.target.closest("button, .place-card, .item-card, .switch")) {
+      if (e.target.closest("button, .place-card, .item-card, .sale-card, .switch")) {
         playSoftClick();
       }
     });
@@ -1006,6 +1062,7 @@
       renderHome();
       if (currentPlace) renderPlaceItems();
       renderManage();
+      renderSales();
     });
 
     // ===== تحميل المبيعات =====
@@ -1085,9 +1142,7 @@
     }
 
     function formatDate(ts) {
-      if (!ts) return "غير محدد";
-      const d = new Date(ts);
-      return d.toLocaleDateString("ar-IQ", { year: "numeric", month: "short", day: "numeric" });
+      return formatDateTime(ts);
     }
 
     function formatDateTime(ts) {
@@ -1203,9 +1258,38 @@
       renderManage();
     });
 
+    const filterPlace = document.getElementById("filterPlace");
+    const filterRim = document.getElementById("filterRim");
+    for (let n = 12; n <= 22; n++) filterRim.add(new Option(`ويل ${n}`, String(n)));
+    filterPlace.addEventListener("change", renderManage);
+    filterRim.addEventListener("change", renderManage);
+
+    function toLatinDigits(v) {
+      return String(v || "").replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15);
+    }
+
+    // الويل من نهاية القياس: 205/55/16 أو 205/55R16 أو 195R15C
+    function getRim(size) {
+      const m = toLatinDigits(size).trim().match(/(?:^|[R\/\-\s])\s*(1[2-9]|2[0-2])(?:\.5)?\s*C?$/i);
+      return m ? m[1] : "";
+    }
+
+    function renderFilterOptions() {
+      const selected = filterPlace.value;
+      const places = [...new Set(allItems.map((i) => (i.place || "بدون مكان").trim()))];
+      filterPlace.length = 1;
+      places.forEach((p) => filterPlace.add(new Option(p, p)));
+      filterPlace.value = places.includes(selected) ? selected : "";
+    }
+
     function renderManage() {
       const q = manageSearch.value.trim();
-      const list = allItems.filter((i) => fuzzyMatch(i, q));
+      renderFilterOptions();
+      const place = filterPlace.value;
+      const rim = filterRim.value;
+      const list = allItems.filter((i) => fuzzyMatch(i, q)
+        && (!place || (i.place || "بدون مكان").trim() === place)
+        && (!rim || getRim(i.size) === rim));
       document.getElementById("manageCount").textContent = list.length;
       const el = document.getElementById("manageItemsList");
       if (!list.length) {
@@ -1252,17 +1336,67 @@
     }
 
     // ===== رسم آخر المبيعات =====
+    let salesPeriod = "all";
+    const TIRES_PER_UNIT = 2; // الكمية 1 = زوج = إطاران
+
+    document.getElementById("salesPeriods").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-period]");
+      if (!b) return;
+      salesPeriod = b.dataset.period;
+      document.querySelectorAll("#salesPeriods button").forEach((x) => x.classList.toggle("active", x === b));
+      renderSales();
+    });
+
+    const hasValue = (v) => v !== "" && v !== null && v !== undefined && Number.isFinite(Number(v));
+
+    // ربح العملية = السعر الكلي - (كلفة الإطار × الكمية × 2)
+    function saleProfit(s) {
+      let cost = s.cost;
+      if (!hasValue(cost)) cost = allItems.find((i) => i.id === s.itemId)?.cost;
+      if (!hasValue(s.price) || !hasValue(cost)) return null;
+      return Number(s.price) - Number(cost) * Number(s.qty || 0) * TIRES_PER_UNIT;
+    }
+
+    function filterSales() {
+      if (salesPeriod === "all") return allSales;
+      const from = new Date();
+      from.setHours(0, 0, 0, 0);
+      from.setDate(from.getDate() - (Number(salesPeriod) - 1));
+      return allSales.filter((s) => (s.soldAt || 0) >= from.getTime());
+    }
+
+    function renderSummary(list) {
+      let qty = 0, total = 0, profit = 0, counted = 0, noPrice = 0, noCost = 0;
+      list.forEach((s) => {
+        qty += Number(s.qty) || 0;
+        if (!hasValue(s.price)) { noPrice++; return; }
+        total += Number(s.price);
+        const p = saleProfit(s);
+        if (p === null) noCost++;
+        else { profit += p; counted++; }
+      });
+      document.getElementById("salesSummary").innerHTML = `
+        <div class="summary">
+          <div>الكمية (زوج)<strong>${qty || "0"}</strong></div>
+          <div>المبيعات<strong>${formatPrice(total)}</strong></div>
+          <div>الربح<strong dir="ltr">${counted ? formatPrice(profit) : "—"}</strong></div>
+        </div>
+        <div class="summary-note">${noPrice || noCost ? `غير محسوبة في الربح: ${noPrice} بلا سعر، ${noCost} بلا كلفة` : ""}</div>`;
+    }
+
     function renderSales() {
-      document.getElementById("salesCount").textContent = allSales.length;
+      const sales = filterSales();
+      renderSummary(sales);
+      document.getElementById("salesCount").textContent = sales.length;
       const el = document.getElementById("salesList");
-      if (!allSales.length) {
-        el.innerHTML = `<div class="empty">لا توجد عمليات بيع مسجلة بعد.</div>`;
+      if (!sales.length) {
+        el.innerHTML = `<div class="empty">لا توجد عمليات بيع في هذه الفترة.</div>`;
         return;
       }
-      el.innerHTML = allSales.map((s) => {
+      el.innerHTML = sales.map((s) => {
         const qLabel = Number(s.qty) === 0.5 ? "0.5 (مفرد/تك)" : (Number(s.qty) === 1 ? "1 (زوج)" : `${s.qty} زوج`);
         return `
-          <div class="sale-card">
+          <div class="sale-card" data-sale-id="${s.id}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
               <strong style="color:var(--gold); font-size:0.98rem;">${escapeHtml(s.size)} — ${escapeHtml(s.company)}</strong>
               <strong style="color:#34d399; font-size:0.95rem;">${escapeHtml(formatPrice(s.price))}</strong>
@@ -1326,6 +1460,7 @@
         document.getElementById("place").value = item.place || "";
         document.getElementById("placeDetails").value = item.placeDetails || "";
         document.getElementById("year").value = item.year || "";
+        document.getElementById("cost").value = item.cost ?? "";
         const hasQ = item.hasQty !== false && item.quantity !== null && item.quantity !== undefined && item.quantity !== "";
         useQtyToggle.checked = hasQ;
         qtyInputWrap.style.display = hasQ ? "block" : "none";
@@ -1361,6 +1496,12 @@
           if (!confirm(`⚠️ تنبيه: هذا الإطار واسم الشركة موجود بالفعل في المخزون:\n${details}\n\nاضغط «موافق» للإضافة رغم ذلك، أو «إلغاء» للتراجع.`)) return;
         }
       }
+      const year = toLatinDigits(document.getElementById("year").value).trim();
+      if (year && !/^(\d{2}|\d{4})$/.test(year)) {
+        alert("سنة الإنتاج: اكتب رقمين (مثل 25) أو 4 أرقام، أو اتركها فارغة.");
+        return;
+      }
+      const cost = document.getElementById("cost").value;
       const saveBtn = document.getElementById("saveItemBtn");
       saveBtn.disabled = true;
 
@@ -1374,7 +1515,8 @@
         company: document.getElementById("company").value.trim(),
         place: document.getElementById("place").value.trim(),
         placeDetails: document.getElementById("placeDetails").value.trim(),
-        year: document.getElementById("year").value ? Number(document.getElementById("year").value) : "",
+        year: !year ? "" : (year.startsWith("0") ? year : Number(year)),
+        cost: cost === "" ? "" : Number(cost),
         hasQty: hasQty && qtyVal !== "",
         quantity: hasQty && qtyVal !== "" ? Number(qtyVal) : null,
         updatedAt: Date.now()
@@ -1431,6 +1573,9 @@
       const price = priceRaw === "" ? "" : Number(priceRaw);
       const qty = Number(document.getElementById("sellQty").value);
 
+      const counted = formatQty(item).has;
+      const deducted = counted ? Math.min(qty, Math.max(0, Number(item.quantity))) : 0;
+
       try {
         // تسجيل عملية البيع في سجل آخر المبيعات
         await push(salesRef, {
@@ -1441,6 +1586,8 @@
           place: item.place || "",
           qty: qty,
           price: price,
+          cost: item.cost ?? "",
+          deducted: deducted,
           soldAt: Date.now()
         });
 
@@ -1455,6 +1602,92 @@
       } catch (err) {
         alert("خطأ أثناء البيع: " + err.message);
       }
+    });
+
+    // ===== تعديل / حذف عملية بيع =====
+    const saleModal = document.getElementById("saleModalBackdrop");
+    const $ = (id) => document.getElementById(id);
+    const closeSaleModal = () => saleModal.classList.remove("open");
+    $("closeSaleModal").addEventListener("click", closeSaleModal);
+
+    $("salesList").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-sale-id]");
+      const s = card && allSales.find((x) => x.id === card.dataset.saleId);
+      if (!s) return;
+      $("saleId").value = s.id;
+      $("saleInfo").textContent = `${s.size} — ${s.company}`;
+      $("salePrice").value = s.price ?? "";
+      $("saleQty").value = s.qty;
+      $("salePlace").value = s.place || "";
+      saleModal.classList.add("open");
+    });
+
+    function findSaleItem(s) {
+      const same = (a, b) => normalizeText(a) === normalizeText(b);
+      return allItems.find((i) => i.id === s.itemId)
+        || allItems.find((i) => same(i.size, s.size) && same(i.company, s.company) && same(i.place, s.place));
+    }
+
+    // ما خُصم فعلياً من المخزون (السجلات القديمة: الكمية نفسها)
+    const deductedOf = (s) => hasValue(s.deducted) ? Number(s.deducted) : Number(s.qty) || 0;
+
+    // يحفظ البيع والمخزون معاً بعملية واحدة
+    async function commitSale(updates, message) {
+      $("saveSaleBtn").disabled = $("deleteSaleBtn").disabled = true;
+      try {
+        await update(ref(db), updates);
+        closeSaleModal();
+        if (message) alert(message);
+      } catch (err) {
+        alert("خطأ أثناء الحفظ: " + err.message);
+      } finally {
+        $("saveSaleBtn").disabled = $("deleteSaleBtn").disabled = false;
+      }
+    }
+
+    $("saleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = allSales.find((x) => x.id === $("saleId").value);
+      if (!s) { alert("هذه العملية لم تعد موجودة."); closeSaleModal(); return; }
+      const qty = Number($("saleQty").value);
+      const price = $("salePrice").value === "" ? "" : Number($("salePrice").value);
+      const path = `sales/${s.id}`;
+      const updates = {
+        [`${path}/price`]: price,
+        [`${path}/qty`]: qty,
+        [`${path}/place`]: $("salePlace").value.trim()
+      };
+      let message = "";
+      if (qty !== Number(s.qty)) {
+        const item = findSaleItem(s);
+        if (!item) {
+          message = "تم تعديل البيع، لكن العنصر غير موجود في المخزون فلم يتغير العدد.";
+        } else if (formatQty(item).has) {
+          const available = Number(item.quantity) + deductedOf(s);
+          const deducted = Math.min(qty, available);
+          updates[`inventory/${item.id}/quantity`] = available - deducted;
+          updates[`inventory/${item.id}/updatedAt`] = Date.now();
+          updates[`${path}/deducted`] = deducted;
+          if (deducted < qty) message = "تنبيه: الكمية أكبر من المتوفر، فأصبح عدد المخزون 0.";
+        }
+      }
+      await commitSale(updates, message);
+    });
+
+    $("deleteSaleBtn").addEventListener("click", async () => {
+      const s = allSales.find((x) => x.id === $("saleId").value);
+      if (!s) { closeSaleModal(); return; }
+      if (!confirm(`هل تريد حذف بيع (${s.size} - ${s.company})؟`)) return;
+      const updates = { [`sales/${s.id}`]: null };
+      const item = findSaleItem(s);
+      let message = "";
+      if (!item) {
+        message = "تم حذف البيع، لكن لم يُعثر على العنصر في المخزون، لذلك لم تُعَد الكمية. أضفها يدوياً إذا لزم.";
+      } else if (formatQty(item).has) {
+        updates[`inventory/${item.id}/quantity`] = Number(item.quantity) + deductedOf(s);
+        updates[`inventory/${item.id}/updatedAt`] = Date.now();
+      }
+      await commitSale(updates, message);
     });
 
     function escapeHtml(str) {
