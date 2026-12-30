@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>إدارة مخزون الإطارات والبطاريات</title>
+  <title>مجمع الأمين</title>
   <style>
     :root {
       --bg: #070709;
@@ -681,8 +681,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1>مخزون الإطارات والبطاريات</h1>
-        <div class="sub">نظام الإدارة المركزي والمزامنة اللحظية</div>
+        <h1>مجمع الأمين</h1>
       </div>
     </div>
 
@@ -809,22 +808,16 @@
       <form id="itemForm">
         <input type="hidden" id="editId" />
 
-        <div class="form-group">
-          <label>النوع</label>
-          <select id="type" required>
-            <option value="إطار">إطار</option>
-            <option value="بطارية">بطارية</option>
-          </select>
-        </div>
+        <input type="hidden" id="type" value="إطار" />
 
         <div class="form-group">
-          <label>قياس الإطار / السعة</label>
-          <input type="text" id="size" placeholder="مثال: 205/55R16 أو 70Ah" required />
+          <label>قياس الإطار</label>
+          <input type="text" id="size" required />
         </div>
 
         <div class="form-group">
           <label>اسم شركة الإطار</label>
-          <input type="text" id="company" placeholder="مثال: ميشلان / بريدجستون / بوسش" required />
+          <input type="text" id="company" required />
         </div>
 
         <div class="form-group">
@@ -837,24 +830,24 @@
           </div>
           <div id="qtyInputWrap">
             <label>العدد (يدعم 0.5 للمفرد أو 1 للزوج)</label>
-            <input type="number" id="quantity" step="0.5" min="0" placeholder="مثال: 4 أو 2.5" />
+            <input type="number" id="quantity" step="0.5" min="0" />
           </div>
         </div>
 
         <div class="form-group">
           <label>اسم المكان المخزون فيه</label>
-          <input type="text" id="place" list="placesDatalist" placeholder="مثال: مخزن أحمد" required />
+          <input type="text" id="place" list="placesDatalist" required />
           <datalist id="placesDatalist"></datalist>
         </div>
 
         <div class="form-group">
           <label>تفاصيل المكان (اختياري)</label>
-          <input type="text" id="placeDetails" placeholder="مثال: طابق 1 - الجهة اليمنى" />
+          <input type="text" id="placeDetails" />
         </div>
 
         <div class="form-group">
           <label>سنة الإنتاج (اختياري)</label>
-          <input type="number" id="year" placeholder="2026" min="2000" max="2035" />
+          <input type="number" id="year" min="2000" max="2035" />
         </div>
 
         <div style="display:flex; gap:8px; margin-top:14px;">
@@ -876,8 +869,8 @@
       <form id="sellForm">
         <input type="hidden" id="sellItemId" />
         <div class="form-group">
-          <label>كم السعر؟</label>
-          <input type="number" id="sellPrice" step="any" min="0" placeholder="أدخل السعر" required />
+          <label>كم السعر؟ (اختياري)</label>
+          <input type="number" id="sellPrice" step="any" min="0" placeholder="أدخل السعر" />
         </div>
         <div class="form-group">
           <label>الكمية (1 = زوج، 0.5 = تك / مفرد)</label>
@@ -924,22 +917,53 @@
     // ===== الصوت الهادئ الخفيف (Web Audio API) =====
     let soundEnabled = localStorage.getItem("eagle_sound") !== "off";
     let audioCtx = null;
-    function playSoftClick() {
-      if (!soundEnabled) return;
+    let lastClickAt = 0;
+
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
+      return audioCtx;
+    }
+
+    // فك تعليق الصوت على الموبايل مع أول لمسة
+    function unlockAudio() {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(380, audioCtx.currentTime + 0.045);
-        gain.gain.setValueAtTime(0.035, audioCtx.currentTime); // هادئ جداً وخفيف
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.06);
+        const ctx = getAudioCtx();
+        if (!ctx || ctx.state === "running") return;
+        ctx.resume().catch(() => {});
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_) {}
+    }
+    ["touchstart", "touchend", "pointerdown", "pointerup", "click"].forEach((ev) =>
+      document.addEventListener(ev, unlockAudio, { capture: true, passive: true })
+    );
+
+    function playSoftClick() {
+      if (!soundEnabled || Date.now() - lastClickAt < 60) return;
+      lastClickAt = Date.now();
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const beep = () => {
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(900, t);
+          osc.frequency.exponentialRampToValueAtTime(600, t + 0.06);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.08);
+        };
+        if (ctx.state === "running") beep();
+        else ctx.resume().then(beep).catch(() => {});
       } catch (_) {}
     }
 
@@ -1069,7 +1093,13 @@
     function formatDateTime(ts) {
       if (!ts) return "غير محدد";
       const d = new Date(ts);
-      return d.toLocaleString("ar-IQ", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+    }
+
+    function formatPrice(p) {
+      if (p === "" || p === null || p === undefined) return "بدون سعر";
+      return Number(p).toLocaleString("en-US");
     }
 
     // ===== رسم الواجهة الرئيسية =====
@@ -1203,7 +1233,6 @@
           </div>
 
           <div class="tags">
-            <span class="tag tag-type">${escapeHtml(item.type || "إطار")}</span>
             <span class="tag tag-place">📍 ${escapeHtml(placeFull)}</span>
             ${item.year ? `<span class="tag tag-company">سنة: ${escapeHtml(String(item.year))}</span>` : ""}
             <span class="tag tag-date">📅 ${escapeHtml(dateStr)}</span>
@@ -1236,7 +1265,7 @@
           <div class="sale-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
               <strong style="color:var(--gold); font-size:0.98rem;">${escapeHtml(s.size)} — ${escapeHtml(s.company)}</strong>
-              <strong style="color:#34d399; font-size:0.95rem;">${escapeHtml(String(s.price))}</strong>
+              <strong style="color:#34d399; font-size:0.95rem;">${escapeHtml(formatPrice(s.price))}</strong>
             </div>
             <div class="tags" style="margin-top:6px;">
               <span class="tag tag-qty">الكمية: ${escapeHtml(qLabel)}</span>
@@ -1303,6 +1332,7 @@
         document.getElementById("quantity").value = hasQ ? item.quantity : "";
       } else {
         itemForm.reset();
+        document.getElementById("type").value = "إطار";
         document.getElementById("itemModalTitle").textContent = "إضافة إطار جديد";
         document.getElementById("saveItemBtn").textContent = "حفظ ومزامنة";
         document.getElementById("editId").value = "";
@@ -1320,6 +1350,17 @@
 
     itemForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      // تنبيه التكرار عند الإضافة فقط
+      if (!document.getElementById("editId").value) {
+        const newSize = normalizeText(document.getElementById("size").value);
+        const newCompany = normalizeText(document.getElementById("company").value);
+        const dups = allItems.filter((i) => normalizeText(i.size) === newSize && normalizeText(i.company) === newCompany);
+        if (dups.length) {
+          const details = dups.map((d) => `• ${d.place || "بدون مكان"} — ${formatQty(d).text}`).join("\n");
+          if (!confirm(`⚠️ تنبيه: هذا الإطار واسم الشركة موجود بالفعل في المخزون:\n${details}\n\nاضغط «موافق» للإضافة رغم ذلك، أو «إلغاء» للتراجع.`)) return;
+        }
+      }
       const saveBtn = document.getElementById("saveItemBtn");
       saveBtn.disabled = true;
 
@@ -1386,7 +1427,8 @@
       const item = allItems.find((x) => x.id === id);
       if (!item) return;
 
-      const price = Number(document.getElementById("sellPrice").value);
+      const priceRaw = document.getElementById("sellPrice").value;
+      const price = priceRaw === "" ? "" : Number(priceRaw);
       const qty = Number(document.getElementById("sellQty").value);
 
       try {
