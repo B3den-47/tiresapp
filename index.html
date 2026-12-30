@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة مخزون الإطارات والبطاريات</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .status.online { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status.offline { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); flex: 1; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--card-2); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-bar input { flex: 2; min-width: 180px; }
+    .search-bar select { flex: 1; min-width: 120px; }
+
+    .item-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge-tire { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-battery { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .item-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .item-details span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--card-2);
+      padding-top: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-num {
+      font-size: 1.15rem;
+      font-weight: bold;
+      min-width: 32px;
+      text-align: center;
+      color: #34d399;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛞🔋 مخزون الإطارات والبطاريات</h1>
+      <div id="statusBadge" class="status">جاري الاتصال...</div>
+    </header>
+
+    <!-- نموذج الإضافة والتعديل -->
+    <div class="card">
+      <h2 id="formTitle">➕ إضافة عنصر جديد</h2>
+      <form id="itemForm">
+        <input type="hidden" id="editId" />
+        <div class="grid">
+          <div>
+            <label>اسم المكان / المخزن</label>
+            <input type="text" id="place" placeholder="مثلاً: مخزن النجف" required />
+          </div>
+          <div>
+            <label>النوع</label>
+            <select id="type" required>
+              <option value="إطار">إطار</option>
+              <option value="بطارية">بطارية</option>
+            </select>
+          </div>
+          <div>
+            <label>اسم الشركة</label>
+            <input type="text" id="company" placeholder="مثلاً: ميشلان / بوسش" required />
+          </div>
+          <div>
+            <label>القياس / السعة</label>
+            <input type="text" id="size" placeholder="205/55R16 أو 70Ah" required />
+          </div>
+          <div>
+            <label>سنة الإنتاج</label>
+            <input type="number" id="year" placeholder="2026" min="2000" max="2035" required />
+          </div>
+          <div>
+            <label>العدد</label>
+            <input type="number" id="quantity" placeholder="4" min="0" required />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="submitBtn" class="btn-primary">حفظ ومزامنة</button>
+          <button type="button" id="cancelEditBtn" class="btn-secondary" style="display:none;">إلغاء التعديل</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- البحث والفلترة -->
+    <div class="card">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث باسم المكان، الشركة، القياس، أو السنة..." />
+        <select id="filterType">
+          <option value="الكل">الكل</option>
+          <option value="إطار">إطارات فقط</option>
+          <option value="بطارية">بطاريات فقط</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- قائمة العناصر -->
+    <div class="card">
+      <h2>📋 القائمة المباشرة (<span id="totalCount">0</span> سجل)</h2>
+      <div id="itemsList">
+        <div class="empty">جاري تحميل البيانات...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9HNxMZxzpH3gznGUhLsqUkaRtETI2St4",
+      authDomain: "tires-42e8c.firebaseapp.com",
+      databaseURL: "https://tires-42e8c-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "tires-42e8c",
+      storageBucket: "tires-42e8c.firebasestorage.app",
+      messagingSenderId: "59998607576",
+      appId: "1:59998607576:web:24bdc4885781c51cc0dfad"
+    };
+
+    const statusBadge = document.getElementById("statusBadge");
+    const itemsListEl = document.getElementById("itemsList");
+    const form = document.getElementById("itemForm");
+    const editIdInput = document.getElementById("editId");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const searchInput = document.getElementById("searchInput");
+    const filterType = document.getElementById("filterType");
+
+    let allItems = [];
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const itemsRef = ref(db, "inventory");
+
+    // مراقبة حالة الاتصال
+    const connectedRef = ref(db, ".info/connected");
+    onValue(connectedRef, (snap) => {
+      if (snap.val() === true) {
+        statusBadge.textContent = "متصل لحظياً ✅";
+        statusBadge.className = "status online";
+      } else {
+        statusBadge.textContent = "غير متصل ❌";
+        statusBadge.className = "status offline";
+      }
+    });
+
+    // الاستماع الفوري لأي إضافة أو تعديل أو حذف
+    onValue(itemsRef, (snapshot) => {
+      const data = snapshot.val();
+      allItems = [];
+      if (data) {
+        Object.keys(data).forEach((key) => {
+          allItems.push({ id: key, ...data[key] });
+        });
+        allItems.reverse();
+      }
+      renderList();
+    }, (error) => {
+      statusBadge.textContent = "خطأ في الاتصال ⚠️";
+      statusBadge.className = "status offline";
+      itemsListEl.innerHTML = `<div class="empty">تعذر تحميل البيانات: ${escapeHtml(error.message)}</div>`;
+    });
+
+    // حفظ عنصر جديد أو تعديل عنصر حالي
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+
+      const itemData = {
+        place: document.getElementById("place").value.trim(),
+        type: document.getElementById("type").value,
+        company: document.getElementById("company").value.trim(),
+        size: document.getElementById("size").value.trim(),
+        year: Number(document.getElementById("year").value),
+        quantity: Number(document.getElementById("quantity").value),
+        updatedAt: Date.now()
+      };
+
+      const id = editIdInput.value;
+      try {
+        if (id) {
+          await update(ref(db, `inventory/${id}`), itemData);
+          resetForm();
+        } else {
+          await push(itemsRef, itemData);
+          form.reset();
+        }
+      } catch (err) {
+        alert("حدث خطأ أثناء الحفظ: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function resetForm() {
+      form.reset();
+      editIdInput.value = "";
+      formTitle.textContent = "➕ إضافة عنصر جديد";
+      submitBtn.textContent = "حفظ ومزامنة";
+      cancelEditBtn.style.display = "none";
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+    searchInput.addEventListener("input", renderList);
+    filterType.addEventListener("change", renderList);
+
+    // تفعيل الأزرار بشكل مضمون على جميع الهواتف (Event Delegation)
+    itemsListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+
+      if (action === "dec") {
+        const newQty = item.quantity - 1;
+        if (newQty < 0) return;
+        await update(ref(db, `inventory/${id}`), { quantity: newQty, updatedAt: Date.now() });
+      } else if (action === "inc") {
+        await update(ref(db, `inventory/${id}`), { quantity: item.quantity + 1, updatedAt: Date.now() });
+      } else if (action === "edit") {
+        editIdInput.value = item.id;
+        document.getElementById("place").value = item.place;
+        document.getElementById("type").value = item.type;
+        document.getElementById("company").value = item.company;
+        document.getElementById("size").value = item.size;
+        document.getElementById("year").value = item.year;
+        document.getElementById("quantity").value = item.quantity;
+        formTitle.textContent = "✏️ تعديل العنصر";
+        submitBtn.textContent = "تحديث البيانات";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "delete") {
+        if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) return;
+        await remove(ref(db, `inventory/${id}`));
+      }
+    });
+
+    function renderList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const ft = filterType.value;
+
+      const filtered = allItems.filter((item) => {
+        const matchType = ft === "الكل" || item.type === ft;
+        const text = `${item.place} ${item.company} ${item.size} ${item.year} ${item.type}`.toLowerCase();
+        const matchQuery = !q || text.includes(q);
+        return matchType && matchQuery;
+      });
+
+      document.getElementById("totalCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        itemsListEl.innerHTML = `<div class="empty">لا توجد سجلات مطابقة.</div>`;
+        return;
+      }
+
+      itemsListEl.innerHTML = filtered.map((item) => {
+        const badgeClass = item.type === "إطار" ? "badge-tire" : "badge-battery";
+        const icon = item.type === "إطار" ? "🛞" : "🔋";
+        return `
+          <div class="item-card">
+            <div class="item-header">
+              <strong>📍 ${escapeHtml(item.place)}</strong>
+              <span class="badge ${badgeClass}">${icon} ${escapeHtml(item.type)}</span>
+            </div>
+            <div class="item-details">
+              <div><span>الشركة</span>${escapeHtml(item.company)}</div>
+              <div><span>القياس</span>${escapeHtml(item.size)}</div>
+              <div><span>سنة الإنتاج</span>${escapeHtml(String(item.year))}</div>
+            </div>
+            <div class="qty-box">
+              <div class="qty-controls">
+                <button type="button" class="btn-secondary btn-sm" data-action="dec" data-id="${item.id}">➖</button>
+                <span class="qty-num">${item.quantity}</span>
+                <button type="button" class="btn-success btn-sm" data-action="inc" data-id="${item.id}">➕</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-warning btn-sm" data-action="edit" data-id="${item.id}">تعديل</button>
+                <button type="button" class="btn-danger btn-sm" data-action="delete" data-id="${item.id}">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
