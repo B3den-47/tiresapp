@@ -65,6 +65,16 @@
       gap: 10px;
     }
 
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    #openDrawerBtn { width: 48px; height: 36px; }
+    .topbar-actions { align-self: flex-start; min-height: 48px; }
+
     .brand {
       display: flex;
       align-items: center;
@@ -686,6 +696,7 @@
 
   <!-- الهيدر العلوي -->
   <header class="topbar">
+    <div class="brand-col">
     <div class="brand">
       <div class="eagle-logo">
         <img src="logo.png" alt="شعار النسر" />
@@ -695,9 +706,11 @@
       </div>
     </div>
 
+      <button type="button" id="openDrawerBtn" class="icon-btn" title="الخيارات الجانبية">☰</button>
+    </div>
+
     <div class="topbar-actions">
       <div id="statusBadge" class="status">جاري الاتصال...</div>
-      <button type="button" id="openDrawerBtn" class="icon-btn" title="الخيارات الجانبية">☰</button>
     </div>
   </header>
 
@@ -872,7 +885,7 @@
         </div>
 
         <div class="form-group">
-          <label>كلفة الإطار (اختياري، للإطار الواحد)</label>
+          <label>كلفة الإطار (اختياري، للزوج الكامل = 1)</label>
           <input type="number" id="cost" step="any" min="0" />
         </div>
 
@@ -1302,7 +1315,7 @@
     // ===== رسم بطاقة العنصر =====
     function renderItemCard(item, isManage) {
       const qtyInfo = formatQty(item);
-      const isExpanded = isManage || expandedItemId === item.id;
+      const isExpanded = expandedItemId === item.id;
       const dateStr = formatDate(item.createdAt || item.updatedAt);
       const placeFull = item.placeDetails ? `${item.place} (${item.placeDetails})` : (item.place || "بدون مكان");
 
@@ -1337,7 +1350,7 @@
 
     // ===== رسم آخر المبيعات =====
     let salesPeriod = "all";
-    const TIRES_PER_UNIT = 2; // الكمية 1 = زوج = إطاران
+    // cost = كلفة الزوج (1)، والتك (0.5) = cost / 2
 
     document.getElementById("salesPeriods").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-period]");
@@ -1349,12 +1362,12 @@
 
     const hasValue = (v) => v !== "" && v !== null && v !== undefined && Number.isFinite(Number(v));
 
-    // ربح العملية = السعر الكلي - (كلفة الإطار × الكمية × 2)
+    // ربح العملية = السعر الكلي - (cost × qty)
     function saleProfit(s) {
       let cost = s.cost;
       if (!hasValue(cost)) cost = allItems.find((i) => i.id === s.itemId)?.cost;
       if (!hasValue(s.price) || !hasValue(cost)) return null;
-      return Number(s.price) - Number(cost) * Number(s.qty || 0) * TIRES_PER_UNIT;
+      return Number(s.price) - Number(cost) * Number(s.qty || 0);
     }
 
     function filterSales() {
@@ -1381,7 +1394,7 @@
           <div>المبيعات<strong>${formatPrice(total)}</strong></div>
           <div>الربح<strong dir="ltr">${counted ? formatPrice(profit) : "—"}</strong></div>
         </div>
-        <div class="summary-note">${noPrice || noCost ? `غير محسوبة في الربح: ${noPrice} بلا سعر، ${noCost} بلا كلفة` : ""}</div>`;
+        <div class="summary-note">الربح = سعر البيع − (كلفة الزوج × الكمية)، والتك = 0.5<br>${noPrice || noCost ? `غير محسوبة في الربح: ${noPrice} بلا سعر، ${noCost} بلا كلفة` : ""}</div>`;
     }
 
     function renderSales() {
@@ -1431,10 +1444,11 @@
       }
 
       const card = e.target.closest(".item-card[data-card-id]");
-      if (card && !card.closest("#viewManage")) {
+      if (card) {
         const id = card.dataset.cardId;
         expandedItemId = expandedItemId === id ? null : id;
         renderHome();
+        renderManage();
         if (currentPlace) renderPlaceItems();
       }
     });
